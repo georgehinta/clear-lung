@@ -10,9 +10,9 @@ Add a 1-2 line summary of your project here.
 |-----------|---------------|-------------------------|
 
 
-- Timesheet: Link your timesheet (pinned in your project's Slack channel) where you track per student the time and tasks completed/participated for this project/
-- Slack channel: Link your private Slack project channel.
-- Project report: Link your Overleaf project report document.
+- Timesheet: [timesheet link removed]
+- Slack channel: [Slack link removed]
+- Project report: [report link removed]
 
 
 ## Video/demo/GIF
