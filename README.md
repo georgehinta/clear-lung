@@ -6,6 +6,8 @@ Add a 1-2 line summary of your project here.
 
 This will be complete by the end of this week. - George
 
+Okay! - Jea Oh
+
 ## Important Links
 
 | [Timesheet](https://google.com) | [Slack channel](https://google.com) | [Project report](https://google.com) |
