@@ -4,6 +4,8 @@ Replace the title with your project title, and **add a snappy acronym that peopl
 
 Add a 1-2 line summary of your project here.
 
+This will be complete by the end of this week. - George
+
 ## Important Links
 
 | [Timesheet](https://google.com) | [Slack channel](https://google.com) | [Project report](https://google.com) |
