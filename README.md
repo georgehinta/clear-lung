@@ -1,5 +1,4 @@
-# Lung Disease AI Detection System
-# SFU CMPT 419 Project -- Lung Disease Detection from Chest X-Rays
+# CLEAR-LUNG -- CT Lung Evaluation And Robustness
 
 This project builds a deep learning pipeline to detect lung diseases from chest X-ray images. The pipeline integrates medical image preprocessing, CNN-based classification, and explainability visualization to assist clinical decision support.
 
