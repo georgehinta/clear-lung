@@ -1,6 +1,9 @@
 # CLEAR-LUNG -- CT Lung Evaluation And Robustness
 
-This project builds a deep learning pipeline to detect lung diseases from chest X-ray images. The pipeline integrates medical image preprocessing, CNN-based classification, and explainability visualization to assist clinical decision support.
+CLEAR-LUNG builds a 3D lung segmentation pipeline for thoracic CT scans.
+The project evaluates segmentation robustness under controlled noise perturbations 
+(Gaussian and Poisson) and analyzes performance degradation using Dice, IoU, 
+and volumetric consistency metrics.
 
 ## Important Links
 
@@ -110,7 +113,13 @@ Description:
 - 3D volumetric data
 - Suitable for supervised lung segmentation
 
-Data is not committed to this repository.
+## Why QIN Lung CT Segmentation?
+
+- Provides expert lung masks
+- Clean structure for segmentation tasks
+- Smaller and manageable size
+- Well-suited for robustness experiments
+- Avoids complexity of nodule-level annotations (e.g., LIDC)
 
 ### Download Instructions
 
