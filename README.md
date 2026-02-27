@@ -26,6 +26,8 @@ Record a short video (1:40 - 2 minutes maximum) or gif or a simple screen record
 
 4. [Guidance](#guide)
 
+5. [Tentative Project File Structure](#structure)
+
 
 <a name="demo"></a>
 ## 1. Example demo
@@ -91,4 +93,120 @@ Output will be saved in ...
     - Do NOT use the repository to upload data
 - Use [VSCode](https://code.visualstudio.com/) or a similarly powerful IDE
 - Use [Copilot for free](https://dev.to/twizelissa/how-to-enable-github-copilot-for-free-as-student-4kal)
-- Sign up for [GitHub Education](https://education.github.com/) 
+- Sign up for [GitHub Education](https://education.github.com/)
+
+## 5. Tentative Project File Structure
+
+R3L-CT/
+│
+├── README.md                    # Project overview + quick start
+├── requirements.txt             # Python dependencies
+├── setup.py                     # Package installation
+├── LICENSE                      # MIT or Apache 2.0
+│
+├── configs/                     # Experiment configurations
+│   ├── baseline.yaml
+│   ├── noise_gaussian.yaml
+│   ├── noise_poisson.yaml
+│   ├── full_experiment.yaml
+│   └── quick_test.yaml          # Fast subset for testing
+│
+├── data/                        # NOT committed to git
+│   ├── raw/
+│   ├── processed/
+│   └── .gitkeep
+│
+├── src/
+│   ├── __init__.py
+│   │
+│   ├── io/                      # Data loading
+│   │   ├── __init__.py
+│   │   ├── dicom_loader.py
+│   │   ├── nifti_loader.py
+│   │   └── dataset.py
+│   │
+│   ├── preprocess/              # Preprocessing
+│   │   ├── __init__.py
+│   │   ├── hu_conversion.py
+│   │   ├── resampling.py
+│   │   ├── normalization.py
+│   │   └── pipeline.py
+│   │
+│   ├── lung_extract/            # Lung extraction
+│   │   ├── __init__.py
+│   │   ├── threshold_extract.py
+│   │   ├── morphology_cleanup.py
+│   │   └── extractor.py
+│   │
+│   ├── noise/                   # Noise injection
+│   │   ├── __init__.py
+│   │   ├── gaussian_noise.py
+│   │   ├── poisson_noise.py
+│   │   └── injector.py
+│   │
+│   ├── segment/                 # Segmentation methods
+│   │   ├── __init__.py
+│   │   ├── base_segmenter.py
+│   │   ├── otsu_segment.py
+│   │   ├── kmeans_segment.py
+│   │   ├── gmm_segment.py
+│   │   ├── region_growing.py
+│   │   └── factory.py
+│   │
+│   ├── postprocess/             # Postprocessing
+│   │   ├── __init__.py
+│   │   ├── morphology.py
+│   │   ├── component_filter.py
+│   │   └── cleaner.py
+│   │
+│   ├── metrics/                 # Evaluation metrics
+│   │   ├── __init__.py
+│   │   ├── dice.py
+│   │   ├── iou.py
+│   │   ├── precision_recall.py
+│   │   ├── volume.py
+│   │   └── evaluator.py
+│   │
+│   ├── analysis/                # Analysis utilities
+│   │   ├── __init__.py
+│   │   ├── robustness.py
+│   │   ├── statistics.py
+│   │   └── ablation.py
+│   │
+│   ├── viz/                     # Visualization
+│   │   ├── __init__.py
+│   │   ├── slice_viewer.py
+│   │   ├── overlay.py
+│   │   ├── plots.py
+│   │   └── report_figures.py
+│   │
+│   └── main.py                  # Main experiment runner
+│
+├── notebooks/                   # Jupyter notebooks
+│   ├── 01_data_exploration.ipynb
+│   ├── 02_preprocessing_demo.ipynb
+│   ├── 03_segmentation_comparison.ipynb
+│   ├── 04_robustness_analysis.ipynb
+│   └── 05_final_results.ipynb
+│
+├── results/                     # Output directory
+│   ├── figures/
+│   ├── tables/
+│   ├── metrics/
+│   └── .gitkeep
+│
+├── tests/                       # Unit tests
+│   ├── test_preprocess.py
+│   ├── test_segment.py
+│   └── test_metrics.py
+│
+├── docs/                        # Documentation
+│   ├── report/
+│   │   └── main.tex             # LaTeX report
+│   └── slides/
+│       └── presentation.pptx
+│
+└── scripts/                     # Utility scripts
+    ├── download_data.sh
+    ├── run_experiments.sh
+    └── generate_report_figures.py
