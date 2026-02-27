@@ -26,7 +26,9 @@ Record a short video (1:40 - 2 minutes maximum) or gif or a simple screen record
 
 4. [Guidance](#guide)
 
-5. [Tentative Project File Structure](#structure)
+5. [Dataset](#Dataset)
+
+6. [Tentative Project File Structure](#structure)
 
 
 <a name="demo"></a>
@@ -95,7 +97,33 @@ Output will be saved in ...
 - Use [Copilot for free](https://dev.to/twizelissa/how-to-enable-github-copilot-for-free-as-student-4kal)
 - Sign up for [GitHub Education](https://education.github.com/)
 
-## 5. Tentative Project File Structure
+## 5. Dataset
+
+We use the **QIN LUNG CT Segmentation Dataset** from The Cancer Imaging Archive (TCIA).
+
+Dataset Link:
+https://www.cancerimagingarchive.net/analysis-result/qin-lungct-seg/
+
+Description:
+- Thoracic CT scans
+- Expert-annotated lung masks
+- 3D volumetric data
+- Suitable for supervised lung segmentation
+
+Data is not committed to this repository.
+
+### Download Instructions
+
+1. Download from TCIA portal
+2. Place raw DICOM/NIfTI files inside:
+
+data/raw/
+
+3. Processed volumes and masks will be stored in:
+
+data/processed/
+
+## 6. Tentative Project File Structure
 ```
 R3L-CT/
 │
