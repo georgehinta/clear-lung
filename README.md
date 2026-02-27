@@ -96,7 +96,7 @@ Output will be saved in ...
 - Sign up for [GitHub Education](https://education.github.com/)
 
 ## 5. Tentative Project File Structure
-
+```
 R3L-CT/
 │
 ├── README.md                    # Project overview + quick start
@@ -210,3 +210,4 @@ R3L-CT/
     ├── download_data.sh
     ├── run_experiments.sh
     └── generate_report_figures.py
+```
