@@ -1,7 +1,5 @@
 # Lung Disease AI Detection System
 # SFU CMPT 419 Project -- Lung Disease Detection from Chest X-Rays
-This repository is a template for your CMPT 419 course project.
-Replace the title with your project title, and **add a snappy acronym that people remember (mnemonic)**.
 
 This project builds a deep learning pipeline to detect lung diseases from chest X-ray images. The pipeline integrates medical image preprocessing, CNN-based classification, and explainability visualization to assist clinical decision support.
 
