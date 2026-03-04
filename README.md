@@ -168,3 +168,16 @@ CLEAR-LUNG/
 - 2-minute demo video  
 - Clean GitHub repository  
 - Completed time tracker  
+
+## Citation
+
+If you use this project in research or academic work, please cite:
+
+@misc{clear_lung_2026,
+  title={CLEAR-LUNG: CT Lung Evaluation and Robustness},
+  author={George, Jea Oh, Jacky
+Jacky, Mouryan, Zhiyi},
+  year={2026},
+  note={CMPT 419 Project},
+  url={https://github.com/<repo-link>}
+}
