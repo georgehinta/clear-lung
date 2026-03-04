@@ -173,12 +173,11 @@ CLEAR-LUNG/
 
 # Cite
 
-If using our work, please cite:
+If you are using our work, please cite:
 
 ```bibtex
 @misc{clear_lung_2026,
-  author = {George, Jea Oh,
-Jacky, Mouryan, Zhiyi},
+  author = {George, Jea Oh, Jacky, Mouryan, Zhiyi},
   title = {CLEAR-LUNG: CT Lung Evaluation And Robustness},
   year = {2026},
   publisher = {GitHub},
