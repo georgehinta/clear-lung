@@ -169,15 +169,19 @@ CLEAR-LUNG/
 - Clean GitHub repository  
 - Completed time tracker  
 
-## Citation
+---
 
-If you use this project in research or academic work, please cite:
+# Cite
 
+If using our work, please cite:
+
+```bibtex
 @misc{clear_lung_2026,
-  title={CLEAR-LUNG: CT Lung Evaluation and Robustness},
-  author={George, Jea Oh, Jacky
+  author = {George, Jea Oh,
 Jacky, Mouryan, Zhiyi},
-  year={2026},
-  note={CMPT 419 Project},
-  url={https://github.com/<repo-link>}
+  title = {CLEAR-LUNG: CT Lung Evaluation And Robustness},
+  year = {2026},
+  publisher = {GitHub},
+  url = {https://github.com/sfu-cmpt419/2026_1_project_21}
 }
+```
