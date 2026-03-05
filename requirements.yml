@@ -1,0 +1,40 @@
+name: clear-lung
+
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.10
+
+  # Core numerical libraries
+  - numpy
+  - scipy
+  - pandas
+
+  # Medical imaging
+  - pydicom
+  - nibabel
+  - SimpleITK
+
+  # Image processing / segmentation
+  - scikit-image
+  - scikit-learn
+  - opencv
+
+  # Visualization
+  - matplotlib
+  - seaborn
+
+  # Utilities
+  - tqdm
+  - pyyaml
+
+  # Notebook support
+  - jupyter
+  - ipykernel
+
+  # Pip section (rare packages)
+  - pip
+  - pip:
+      - connected-components-3d
