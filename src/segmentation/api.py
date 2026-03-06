@@ -63,4 +63,41 @@ def get_default_config(method: str = "threshold", normalized: bool = False) -> D
 
     returns cfg : dict -> default configuration
     """
-    
+    return cfg
+
+def save_overlay_figure(
+    ct_slice: np.ndarray,
+    mask_slice: np.ndarray,
+    save_path: str,
+    title: str = "CT slice and mask contour",
+    ) -> None:
+    """
+    the goal here is to save overlay figure showing CT slice with mask contour
+    Parameters
+    ct_slice : np.ndarray -> 2D CT slice (H, W)
+    mask_slice : np.ndarray -> 2D binary mask slice (H, W)
+    save_path : str -> Path to save the figure
+    title : str -> Figure title
+    """
+    import matplotlib.pyplot as plt
+    from skimage import measure as sk_measure
+
+def save_multi_slice_overlay(
+    ct_volume: np.ndarray,
+    mask_volume: np.ndarray,
+    save_path: str,
+    num_slices: int = 6,
+    title: str = "Lung segmentation Results",
+    )-> None:
+
+    """
+    saving the overaly figure with multiple slices
+    Parameters
+    ct_volume : np.ndarray -> 3D CT volume (D, H, W)
+    mask_volume : np.ndarray -> 3D mask volume (D, H, W)
+    save_path : str -> Path to save the figure
+    num_slices : int -> Number of slices to show
+    title : str ->Figure title
+    """
+    import matplotlib.pyplot as plt
+    from skimage import measure as sk_measure
