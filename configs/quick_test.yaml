@@ -1,0 +1,105 @@
+# CLEAR-LUNG quick test configuration
+# Runs a very small experiment to verify the pipeline works end-to-end
+
+# --------------------------------------------------
+# Global
+# --------------------------------------------------
+
+project_root: .
+
+seed: 42
+
+
+# --------------------------------------------------
+# Dataset
+# --------------------------------------------------
+
+data:
+
+  # Where processed cases will live
+  processed_root: data/processed
+
+  # Limit number of cases for quick test
+  limit_cases: 2
+
+
+# --------------------------------------------------
+# Preprocessing
+# --------------------------------------------------
+
+preprocess:
+
+  # Clip CT values to lung-relevant HU range
+  hu_clip:
+    min: -1000
+    max: 400
+
+  # Target voxel spacing (mm)
+  target_spacing: [1.5, 1.5, 1.5]
+
+  # Normalization method
+  normalization: zscore
+
+
+# --------------------------------------------------
+# Noise Injection
+# --------------------------------------------------
+
+noise:
+
+  type: gaussian
+
+  # noise levels (HU std)
+  levels:
+    - 5
+    - 15
+
+  seed: 42
+
+
+# --------------------------------------------------
+# Segmentation
+# --------------------------------------------------
+
+segmentation:
+
+  method: threshold
+
+  threshold:
+    lower: -1000
+    upper: -400
+
+  postprocess:
+
+    keep_largest_components: 2
+
+    morphological_cleanup: true
+
+
+# --------------------------------------------------
+# Metrics
+# --------------------------------------------------
+
+metrics:
+
+  compute:
+
+    - dice
+    - iou
+    - precision
+    - recall
+    - volume_error
+
+
+# --------------------------------------------------
+# Output
+# --------------------------------------------------
+
+output:
+
+  results_root: results
+
+  # run_id can be auto-generated
+  run_id: null
+
+  save_figures: true
