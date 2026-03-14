@@ -184,3 +184,32 @@ If you are using our work, please cite:
   url = {https://github.com/sfu-cmpt419/2026_1_project_21}
 }
 ```
+
+## Raw Data Setup
+
+Initialize the raw dataset folder structure:
+
+```bash
+python scripts/setup_raw_data.py
+
+# Dataset Setup
+
+CLEAR-LUNG uses the **QIN Lung CT Segmentation Dataset** from The Cancer Imaging Archive (TCIA).
+
+Dataset link:
+https://www.cancerimagingarchive.net/analysis-result/qin-lungct-seg/
+
+This dataset contains approximately **31 thoracic CT scans** with **expert lung segmentation masks**.
+
+Because TCIA datasets require agreement with data usage terms, the raw dataset must be **downloaded manually** before running the pipeline.
+
+---
+
+# Step 1 — Initialize Raw Data Structure
+
+First create the expected folder structure.
+
+From the repository root run:
+
+```bash
+python scripts/setup_raw_data.py
