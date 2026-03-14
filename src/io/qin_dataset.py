@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
-
-from dataclasses import dataclass
 
 
 @dataclass
@@ -18,57 +17,84 @@ class CaseData:
     meta: Dict[str, Any]
 
 
-def load_processed_case(processed_root: Path, case_id: str) -> CaseData:
-    case_dir = processed_root / case_id
+class QINDataset:
+    """
+    Loader for processed QIN Lung CT cases stored as:
 
-    ct_path_npy = case_dir / "ct.npy"
-    mask_path_npy = case_dir / "mask.npy"
-    meta_path = case_dir / "meta.json"
+    data/processed/case_xxx/
+        ct.npy
+        mask.npy
+        meta.json
+    """
 
-    # If real processed files exist, load them
-    if ct_path_npy.exists() and mask_path_npy.exists():
-        ct = np.load(ct_path_npy).astype(np.float32)
-        mask_gt = np.load(mask_path_npy).astype(np.uint8)
+    def __init__(
+        self,
+        processed_root: str | Path,
+        case_ids: Optional[List[str]] = None,
+        limit: Optional[int] = None,
+    ) -> None:
+        self.processed_root = Path(processed_root)
 
-        if meta_path.exists():
-            with open(meta_path, "r", encoding="utf-8") as f:
-                meta = json.load(f)
-            spacing = tuple(meta.get("spacing", [1.5, 1.5, 1.5]))
-        else:
-            meta = {}
-            spacing = (1.5, 1.5, 1.5)
+        if not self.processed_root.exists():
+            raise FileNotFoundError(f"Processed dataset root not found: {self.processed_root}")
+
+        case_dirs = self._discover_cases()
+
+        if case_ids is not None:
+            allowed = set(case_ids)
+            case_dirs = [p for p in case_dirs if p.name in allowed]
+
+        if limit is not None:
+            case_dirs = case_dirs[:limit]
+
+        if not case_dirs:
+            raise RuntimeError(f"No processed cases found in: {self.processed_root}")
+
+        self.case_dirs = case_dirs
+
+    def _discover_cases(self) -> List[Path]:
+        discovered: List[Path] = []
+
+        for p in sorted(self.processed_root.iterdir()):
+            if not p.is_dir():
+                continue
+
+            if (p / "ct.npy").exists() and (p / "mask.npy").exists() and (p / "meta.json").exists():
+                discovered.append(p)
+
+        return discovered
+
+    def __len__(self) -> int:
+        return len(self.case_dirs)
+
+    def __getitem__(self, idx: int) -> CaseData:
+        case_dir = self.case_dirs[idx]
+        return self._load_case(case_dir)
+
+    def __iter__(self) -> Iterator[CaseData]:
+        for case_dir in self.case_dirs:
+            yield self._load_case(case_dir)
+
+    def _load_case(self, case_dir: Path) -> CaseData:
+        ct = np.load(case_dir / "ct.npy")
+        mask = np.load(case_dir / "mask.npy")
+
+        with open(case_dir / "meta.json", "r", encoding="utf-8") as f:
+            meta = json.load(f)
+
+        spacing = tuple(meta["spacing_zyx"])
+
+        if ct.ndim != 3:
+            raise ValueError(f"{case_dir.name}: ct.npy is not 3D: {ct.shape}")
+        if mask.ndim != 3:
+            raise ValueError(f"{case_dir.name}: mask.npy is not 3D: {mask.shape}")
+        if ct.shape != mask.shape:
+            raise ValueError(f"{case_dir.name}: CT and mask shape mismatch: {ct.shape} vs {mask.shape}")
 
         return CaseData(
-            case_id=case_id,
+            case_id=meta.get("case_id", case_dir.name),
             ct=ct,
-            mask_gt=mask_gt,
+            mask_gt=mask,
             spacing=spacing,
             meta=meta,
         )
-
-    # Otherwise create dummy data so the pipeline can run
-    z, y, x = 32, 128, 128
-    ct = np.random.normal(loc=-700, scale=150, size=(z, y, x)).astype(np.float32)
-
-    yy, xx = np.ogrid[:y, :x]
-    center_left = (y // 2, x // 3)
-    center_right = (y // 2, 2 * x // 3)
-    r = 28
-
-    mask2d = (
-        ((yy - center_left[0]) ** 2 + (xx - center_left[1]) ** 2 <= r**2)
-        | ((yy - center_right[0]) ** 2 + (xx - center_right[1]) ** 2 <= r**2)
-    )
-
-    mask_gt = np.repeat(mask2d[np.newaxis, :, :], z, axis=0).astype(np.uint8)
-
-    meta = {"dummy": True, "spacing": [1.5, 1.5, 1.5]}
-    spacing = (1.5, 1.5, 1.5)
-
-    return CaseData(
-        case_id=case_id,
-        ct=ct,
-        mask_gt=mask_gt,
-        spacing=spacing,
-        meta=meta,
-    )
