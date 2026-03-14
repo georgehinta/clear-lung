@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Dict, Tuple
 
 import numpy as np
+from scipy.ndimage import zoom
 
 
 def preprocess_volume(
@@ -11,18 +12,30 @@ def preprocess_volume(
     cfg: Dict,
 ):
     """
-    Minimal preprocessing stub:
+    Full preprocessing pipeline:
     - HU clip
+    - Resample to target spacing
     - z-score or min-max normalization
-    - returns unchanged spacing for now
+    - returns updated spacing
     """
     ct_pp = ct.copy().astype(np.float32)
 
+    # HU clipping
     hu_cfg = cfg.get("hu_clip", {})
     hu_min = hu_cfg.get("min", -1000)
     hu_max = hu_cfg.get("max", 400)
     ct_pp = np.clip(ct_pp, hu_min, hu_max)
 
+    # Resampling
+    target_spacing = cfg.get("target_spacing", spacing)
+    if target_spacing != spacing:
+        scale_factors = np.array(spacing) / np.array(target_spacing)
+        new_shape = np.round(np.array(ct_pp.shape) * scale_factors).astype(int)
+        zoom_factors = np.array(new_shape) / np.array(ct_pp.shape)
+        ct_pp = zoom(ct_pp, zoom_factors, order=1, mode='nearest')
+        spacing = tuple(target_spacing)
+
+    # Normalization
     norm_method = cfg.get("normalization", "zscore")
 
     if norm_method == "zscore":
