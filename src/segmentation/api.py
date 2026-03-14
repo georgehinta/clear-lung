@@ -13,8 +13,6 @@ from typing import Dict, Optional
 import numpy as np
 
 from .threshold import threshold_segment
-from .region_grow import region_grow_segment
-from .postprocess import postprocess_mask
 
 
 def segment_lung(ct_in: np.ndarray, cfg: Dict) -> np.ndarray:
@@ -34,22 +32,12 @@ def segment_lung(ct_in: np.ndarray, cfg: Dict) -> np.ndarray:
 
     # selecting and running segmentation method
     if method == "threshold":
-        mask = run_threshold(ct_in, cfg)
-    elif method == "region_grow":
-        mask = run_region_grow(ct_in, cfg)
+        mask = threshold_segment(ct_in, cfg)
     else:
         raise ValueError(f"Unknown method inputted: {method}. "
-                         f"Only three options: threshold, region_grow, watershed")
+                         f"Only 'threshold' is currently implemented.")
 
     return mask.astype(np.uint8)
-
-def run_threshold(ct_in: np.ndarray, cfg: Dict) -> np.ndarray:
-    
-    return threshold_segment(ct_in, threshold_cfg)
-
-def run_region_grow(ct_in: np.ndarray, cfg: Dict) -> np.ndarray:
-
-    return region_growing_segment(ct_in, rg_cfg)
 
 # Default Configuration
 def get_default_config(method: str = "threshold", normalized: bool = False) -> Dict:

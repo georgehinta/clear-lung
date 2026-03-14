@@ -98,3 +98,25 @@ class SegmentationEvaluator:
             summary_metrics[f"std_{col}"] = per_case_df[col].std()
         
         return {"per_case": per_case_df, "summary": summary_metrics}
+
+
+def evaluate(mask_pred: np.ndarray, mask_gt: np.ndarray, spacing: Tuple[float, float, float], cfg: Dict) -> Dict[str, float]:
+    """
+    Main evaluation function for single case.
+    Returns dict of metrics as expected by main.py.
+    """
+    evaluator = SegmentationEvaluator(spacing=spacing)
+    
+    dice = evaluator._dice(mask_pred, mask_gt)
+    iou = evaluator._iou(mask_pred, mask_gt)
+    precision = evaluator._precision(mask_pred, mask_gt)
+    recall = evaluator._recall(mask_pred, mask_gt)
+    volume_error = evaluator._volume_error(mask_pred, mask_gt)
+    
+    return {
+        "dice": dice,
+        "iou": iou,
+        "precision": precision,
+        "recall": recall,
+        "volume_error": volume_error
+    }
