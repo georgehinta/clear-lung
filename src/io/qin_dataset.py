@@ -13,7 +13,7 @@ class CaseData:
     case_id: str
     ct: np.ndarray
     mask_gt: np.ndarray
-    spacing: Tuple[float, float, float]
+    spacing: Tuple[float, float, float]   # (z, y, x)
     meta: Dict[str, Any]
 
 
