@@ -53,8 +53,11 @@ noise:
   levels:
     - 5
     - 15
+    - 30
 
   seed: 42
+  # Save one side-by-side panel (original + all noise levels)
+  save_panel: true
 
 
 # --------------------------------------------------
