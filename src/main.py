@@ -268,6 +268,24 @@ def run_experiment(cfg: Dict[str, Any]) -> None:
         else:
             mask_gt = case.mask_gt
 
+        # -------------Optional noise panel for this case (same slice across levels)-------------
+        if cfg.get("noise", {}).get("save_panel", False):
+            try:
+                from src.noise.api import save_noise_panel  # type: ignore
+                panel_name = f"noise_panel_{case_id}.png"
+                save_noise_panel(
+                    ct_pp=ct_pp,
+                    noise_type=noise_type,
+                    levels=noise_levels,
+                    seed=noise_cfg.get("seed", None),
+                    save_path=figs_dir / panel_name,
+                    slice_idx=cfg.get("noise", {}).get("panel_slice_idx", None),
+                    title=f"Noise Levels - {case_id}",
+                )
+            except Exception as e:
+                print(f"[CLEAR-LUNG] noise panel save failed for {case_id}: {e}")
+
+
         for level in noise_levels:
             # Apply noise
             noise_cfg_local = dict(noise_cfg)
