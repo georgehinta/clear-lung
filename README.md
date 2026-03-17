@@ -84,11 +84,42 @@ https://www.cancerimagingarchive.net/analysis-result/qin-lungct-seg/
 1. Download CT images and segmentations via NBIA Data Retriever  
 2. Place raw files into:
 
-data/raw/
+   data/raw/
+
+3. Extract/unpack the downloaded archives into:
+
+   data/raw/QIN_LUNG_CT/extracted/
+
+4. (Optional) Organize extracted files into:
+
+   - data/raw/QIN_LUNG_CT/images/  (CT volumes)
+   - data/raw/QIN_LUNG_CT/masks/   (segmentation masks)
 
 Processed volumes and masks will be saved in:
 
 data/processed/
+
+### Prepare processed dataset
+
+After the raw data is in place, run the preparation script to convert raw DICOM/NIfTI into the canonical NumPy format used by the pipeline:
+
+```bash
+python scripts/setup_raw_data.py --validate
+python scripts/prepare_data.py --raw-root data/raw/QIN_LUNG_CT --processed-root data/processed
+```
+
+The output will be structured as:
+
+```
+data/processed/<case_id>/
+    ct.npy
+    mask.npy
+    meta.json
+```
+
+This is the format that `src/main.py` expects when running experiments.
+
+> ⚠️ Note: `prepare_qin_dataset.py` scans all raw DICOM headers and can take several minutes for a full download. For a quick test, use `--limit 1` or `--limit 2` to process only a couple of cases.
 
 ---
 
@@ -114,7 +145,23 @@ data/processed/
 - Lung volume difference (%)  
 
 ---
+## Quick Start
 
+1) **Download and place raw QIN data** into `data/raw/QIN_LUNG_CT/` (see dataset instructions above).
+2) **Prepare processed cases** (this is what the rest of the pipeline expects):
+
+```bash
+python scripts/setup_raw_data.py --validate
+python scripts/prepare_data.py --raw-root data/raw/QIN_LUNG_CT --processed-root data/processed
+```
+
+3) **Run a quick pipeline test**:
+
+```bash
+python src/main.py --config configs/quick_test.yaml
+```
+
+---
 # Reproducing Results
 
 Run full experiment:

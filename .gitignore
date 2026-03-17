@@ -162,6 +162,7 @@ cython_debug/
 # datasets
 data/raw/
 data/processed/
+data/processed_test/
 
 # outputs
 results/

@@ -1,0 +1,77 @@
+# CLEAR-LUNG full experiment configuration
+# Processes the full available dataset (no case limit).
+
+project_root: .
+
+seed: 42
+
+# --------------------------------------------------
+# Dataset
+# --------------------------------------------------
+
+data:
+  processed_root: data/processed
+
+  # No limit -> process all discovered cases
+  limit_cases: null
+
+# --------------------------------------------------
+# Preprocessing
+# --------------------------------------------------
+
+preprocess:
+  hu_clip:
+    min: -1000
+    max: 400
+
+  target_spacing: [1.5, 1.5, 1.5]
+
+  normalization: zscore
+
+# --------------------------------------------------
+# Noise Injection
+# --------------------------------------------------
+
+noise:
+  type: gaussian
+  levels:
+    - 5
+    - 15
+    - 30
+  seed: 42
+
+# --------------------------------------------------
+# Segmentation
+# --------------------------------------------------
+
+segmentation:
+  method: threshold
+
+  threshold:
+    lower: -1000
+    upper: -400
+
+  postprocess:
+    keep_largest_components: 2
+    morphological_cleanup: true
+
+# --------------------------------------------------
+# Metrics
+# --------------------------------------------------
+
+metrics:
+  compute:
+    - dice
+    - iou
+    - precision
+    - recall
+    - volume_error
+
+# --------------------------------------------------
+# Output
+# --------------------------------------------------
+
+output:
+  results_root: results
+  run_id: null
+  save_figures: true
