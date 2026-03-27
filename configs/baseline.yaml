@@ -3,7 +3,8 @@ seed: 42
 
 data:
   processed_root: data/processed
-  limit_cases: 3
+  limit_cases: 50
+  one_per_patient: false
 
 preprocess:
   hu_clip:

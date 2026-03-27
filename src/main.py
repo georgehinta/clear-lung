@@ -57,7 +57,11 @@ def set_global_seed(seed: Optional[int]) -> None:
 # Dataset loading
 # -----------------------------
 
-def load_dataset(processed_root: Path, limit: Optional[int] = None):
+def load_dataset(
+    processed_root: Path,
+    limit: Optional[int] = None,
+    one_per_patient: bool = False,
+):
     """
     Load processed dataset using George's QINDataset loader.
 
@@ -76,7 +80,11 @@ def load_dataset(processed_root: Path, limit: Optional[int] = None):
         )
 
     try:
-        return QINDataset(processed_root=processed_root, limit=limit)
+        return QINDataset(
+            processed_root=processed_root,
+            limit=limit,
+            one_per_patient=one_per_patient,
+        )
     except Exception as e:
         raise RuntimeError(
             f"Failed to initialize QINDataset with processed_root={processed_root}\n"
@@ -235,7 +243,8 @@ def run_experiment(cfg: Dict[str, Any]) -> None:
 
     # Load dataset
     limit = data_cfg.get("limit", data_cfg.get("limit_cases", None))
-    dataset = load_dataset(processed_root=processed_root, limit=limit)
+    one_per_patient = data_cfg.get("one_per_patient", False)
+    dataset = load_dataset(processed_root=processed_root, limit=limit, one_per_patient=one_per_patient)
 
     print(f"[CLEAR-LUNG] run_id={run_id}")
     print(f"[CLEAR-LUNG] processed_root={processed_root}")

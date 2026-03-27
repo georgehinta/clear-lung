@@ -32,6 +32,7 @@ class QINDataset:
         processed_root: str | Path,
         case_ids: Optional[List[str]] = None,
         limit: Optional[int] = None,
+        one_per_patient: bool = False,
     ) -> None:
         self.processed_root = Path(processed_root)
 
@@ -44,6 +45,9 @@ class QINDataset:
             allowed = set(case_ids)
             case_dirs = [p for p in case_dirs if p.name in allowed]
 
+        if one_per_patient:
+            case_dirs = self._filter_one_per_patient(case_dirs)
+
         if limit is not None:
             case_dirs = case_dirs[:limit]
 
@@ -51,6 +55,23 @@ class QINDataset:
             raise RuntimeError(f"No processed cases found in: {self.processed_root}")
 
         self.case_dirs = case_dirs
+
+    def _filter_one_per_patient(self, case_dirs: List[Path]) -> List[Path]:
+        """Keep only the first case (alphabetically by case dir name) per patient_id."""
+        seen: set = set()
+        filtered: List[Path] = []
+        for p in case_dirs:
+            meta_path = p / "meta.json"
+            try:
+                with open(meta_path, "r", encoding="utf-8") as f:
+                    meta = json.load(f)
+                patient_id = meta.get("patient_id", p.name)
+            except Exception:
+                patient_id = p.name
+            if patient_id not in seen:
+                seen.add(patient_id)
+                filtered.append(p)
+        return filtered
 
     def _discover_cases(self) -> List[Path]:
         discovered: List[Path] = []

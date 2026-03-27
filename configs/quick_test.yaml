@@ -20,7 +20,10 @@ data:
   processed_root: data/processed
 
   # Limit number of cases for quick test
-  limit_cases: 2
+  limit_cases: 10
+
+  # Set true to use only the first annotation per patient
+  one_per_patient: true
 
 
 # --------------------------------------------------
@@ -51,9 +54,9 @@ noise:
 
   # noise levels (HU std)
   levels:
-    - 5
-    - 15
-    - 30
+    - 1
+    - 2
+    - 3
 
   seed: 42
   # Save one side-by-side panel (original + all noise levels)
