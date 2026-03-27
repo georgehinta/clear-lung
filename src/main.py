@@ -294,11 +294,12 @@ def run_experiment(cfg: Dict[str, Any]) -> None:
             ct_noisy = apply_noise(ct_pp, noise_cfg_local)
 
             # Segment
-        if segmentation_cfg.get("method") == "oracle":
-            # Oracle baseline: use ground-truth mask (for sanity checks / upper bound)
-            mask_pred = case.mask_gt.copy()
-        else:
-            mask_pred = segment_lung(ct_noisy, segmentation_cfg)
+            if segmentation_cfg.get("method") == "oracle":
+                # Oracle baseline: use the preprocessed/resampled ground-truth mask
+                mask_pred = mask_gt.copy()
+            else:
+                mask_pred = segment_lung(ct_noisy, segmentation_cfg)
+
             # Metrics
             m = evaluate_metrics(mask_pred, mask_gt, spacing_pp, metrics_cfg)
 
