@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CLEAR-LUNG Screen</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-soft: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --danger: #f97316;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+      color: var(--text);
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+    .hero { margin-bottom: 22px; }
+    .hero h1 { margin: 0 0 8px; font-size: 2.1rem; }
+    .hero p { margin: 0; color: var(--muted); max-width: 900px; line-height: 1.5; }
+    .notice {
+      margin-top: 14px; padding: 12px 14px; border-radius: 14px;
+      background: rgba(249, 115, 22, 0.12); border: 1px solid rgba(249,115,22,0.32);
+      color: #fed7aa;
+    }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+    .card {
+      background: rgba(17, 24, 39, 0.88); border: 1px solid var(--border);
+      border-radius: 22px; padding: 18px; box-shadow: 0 12px 40px rgba(0,0,0,0.24);
+      backdrop-filter: blur(8px);
+    }
+    label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 0.95rem; }
+    .input, select, input[type=file] {
+      width: 100%; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--panel-soft); color: var(--text); margin-bottom: 14px;
+    }
+    .row { display: flex; gap: 10px; }
+    .row > label { flex: 1; }
+    .btn {
+      width: 100%; border: 0; border-radius: 16px; padding: 13px 16px;
+      background: linear-gradient(135deg, #22c55e, #16a34a); color: white; font-weight: 700; cursor: pointer;
+    }
+    .error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.35); color: #fecaca; padding: 12px 14px; border-radius: 14px; margin-bottom: 14px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .kpi { background: var(--panel-soft); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+    .kpi h3 { margin: 0 0 8px; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+    .kpi .value { font-size: 1.6rem; font-weight: 800; }
+    .status-ok { color: #86efac; }
+    .status-mid { color: #fcd34d; }
+    .status-bad { color: #fdba74; }
+    .img-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .img-card img { width: 100%; border-radius: 18px; border: 1px solid var(--border); }
+    .list { margin: 0; padding-left: 18px; color: var(--text); }
+    pre {
+      overflow: auto; background: #020617; border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; color: #cbd5e1; font-size: 0.85rem;
+    }
+    .muted { color: var(--muted); }
+    @media (max-width: 960px) {
+      .grid, .img-grid, .kpis { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>CLEAR-LUNG Screen</h1>
+      <p>Chest CT pre-screening demo. It segments the lungs, highlights suspicious dense regions inside the lung mask, and gives an explainable review recommendation. This is a research prototype and not a diagnostic tool.</p>
+      <div class="notice">Use a processed demo case from <code>data/processed</code> or upload a <code>.npy</code> CT volume / <code>.npz</code> with <code>ct</code>, optional <code>mask</code>, and optional <code>spacing_zyx</code>.</div>
+    </section>
+
+    <div class="grid">
+      <aside class="card">
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        <form method="post" enctype="multipart/form-data">
+          <label>Data source</label>
+          <select name="source" class="input">
+            <option value="demo" {% if source == 'demo' %}selected{% endif %}>Processed demo case</option>
+            <option value="upload" {% if source == 'upload' %}selected{% endif %}>Upload CT volume</option>
+          </select>
+
+          <label>Demo case</label>
+          <select name="case_id" class="input">
+            {% for case in demo_cases %}
+              <option value="{{ case }}" {% if selected_case == case %}selected{% endif %}>{{ case }}</option>
+            {% endfor %}
+          </select>
+
+          <label>Upload file</label>
+          <input type="file" name="scan_file" class="input" accept=".npy,.npz">
+
+          <button class="btn" type="submit">Run pre-screening</button>
+        </form>
+
+        <p class="muted" style="margin-top:14px; line-height:1.5;">
+          Flag meaning:<br>
+          <strong>No strong abnormal pattern detected</strong> = no major density/asymmetry signal.<br>
+          <strong>Borderline / review recommended</strong> = mild-to-moderate suspicious pattern.<br>
+          <strong>Possibly abnormal</strong> = stronger suspicious pattern or poor segmentation outcome.
+        </p>
+      </aside>
+
+      <main>
+        {% if result %}
+        {% set status_class = 'status-ok' if result.prescreen.status == 'No strong abnormal pattern detected' else ('status-mid' if 'Borderline' in result.prescreen.status else 'status-bad') %}
+        <section class="card" style="margin-bottom: 18px;">
+          <div class="kpis">
+            <div class="kpi">
+              <h3>Screening result</h3>
+              <div class="value {{ status_class }}">{{ result.prescreen.status }}</div>
+            </div>
+            <div class="kpi">
+              <h3>Risk score</h3>
+              <div class="value">{{ result.prescreen.score }}/100</div>
+            </div>
+            <div class="kpi">
+              <h3>Confidence</h3>
+              <div class="value">{{ result.prescreen.confidence }}</div>
+            </div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><h3>Lung volume</h3><div class="value">{{ result.prescreen.lung_volume_ml }} mL</div></div>
+            <div class="kpi"><h3>Dense fraction</h3><div class="value">{{ result.prescreen.dense_fraction_pct }}%</div></div>
+            <div class="kpi"><h3>Asymmetry</h3><div class="value">{{ result.prescreen.asymmetry_pct }}%</div></div>
+          </div>
+          {% if result.gt_dice is defined %}<p class="muted">Ground-truth Dice (best checked alignment): {{ result.gt_dice }}</p>{% endif %}
+          {% if result.gt_note is defined %}<p class="muted">{{ result.gt_note }}</p>{% endif %}
+          <ul class="list">
+            {% for reason in result.prescreen.reasons %}
+              <li>{{ reason }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+
+        <section class="img-grid">
+          <div class="card img-card">
+            <h2 style="margin-top:0;">Overlay</h2>
+            <p class="muted">Teal = lung mask, orange = suspicious regions, axial slice {{ result.slice_idx }}.</p>
+            <img src="data:image/png;base64,{{ result.overlay_png }}" alt="overlay">
+          </div>
+          <div class="card img-card">
+            <h2 style="margin-top:0;">Histogram</h2>
+            <p class="muted">Intensity distribution inside the segmented lung region.</p>
+            <img src="data:image/png;base64,{{ result.hist_png }}" alt="histogram">
+          </div>
+        </section>
+
+        <section class="card" style="margin-top:18px;">
+          <h2 style="margin-top:0;">Run details</h2>
+          <p class="muted">Mask voxels: {{ result.mask_voxels }} | Suspicious voxels: {{ result.suspicious_voxels }} | Volume shape: {{ result.shape }} | Spacing: {{ result.spacing }}</p>
+          {% if meta %}
+          <h3>Case metadata</h3>
+          <pre>{{ meta }}</pre>
+          {% endif %}
+        </section>
+        {% else %}
+        <section class="card">
+          <h2 style="margin-top:0;">What this website adds</h2>
+          <ul class="list">
+            <li>Runs your existing preprocessing and lung-segmentation pipeline.</li>
+            <li>Computes a rule-based abnormal-lung pre-screening score.</li>
+            <li>Highlights suspicious dense regions inside the segmented lungs.</li>
+            <li>Explains why the scan was flagged, instead of giving only a number.</li>
+          </ul>
+        </section>
+        {% endif %}
+      </main>
+    </div>
+  </div>
+</body>
+</html>
