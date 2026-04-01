@@ -57,7 +57,11 @@ def set_global_seed(seed: Optional[int]) -> None:
 # Dataset loading
 # -----------------------------
 
-def load_dataset(processed_root: Path, limit: Optional[int] = None):
+def load_dataset(
+    processed_root: Path,
+    limit: Optional[int] = None,
+    one_per_patient: bool = False,
+):
     """
     Load processed dataset using George's QINDataset loader.
 
@@ -76,7 +80,11 @@ def load_dataset(processed_root: Path, limit: Optional[int] = None):
         )
 
     try:
-        return QINDataset(processed_root=processed_root, limit=limit)
+        return QINDataset(
+            processed_root=processed_root,
+            limit=limit,
+            one_per_patient=one_per_patient,
+        )
     except Exception as e:
         raise RuntimeError(
             f"Failed to initialize QINDataset with processed_root={processed_root}\n"
@@ -235,7 +243,8 @@ def run_experiment(cfg: Dict[str, Any]) -> None:
 
     # Load dataset
     limit = data_cfg.get("limit", data_cfg.get("limit_cases", None))
-    dataset = load_dataset(processed_root=processed_root, limit=limit)
+    one_per_patient = data_cfg.get("one_per_patient", False)
+    dataset = load_dataset(processed_root=processed_root, limit=limit, one_per_patient=one_per_patient)
 
     print(f"[CLEAR-LUNG] run_id={run_id}")
     print(f"[CLEAR-LUNG] processed_root={processed_root}")
@@ -294,11 +303,12 @@ def run_experiment(cfg: Dict[str, Any]) -> None:
             ct_noisy = apply_noise(ct_pp, noise_cfg_local)
 
             # Segment
-        if segmentation_cfg.get("method") == "oracle":
-            # Oracle baseline: use ground-truth mask (for sanity checks / upper bound)
-            mask_pred = case.mask_gt.copy()
-        else:
-            mask_pred = segment_lung(ct_noisy, segmentation_cfg)
+            if segmentation_cfg.get("method") == "oracle":
+                # Oracle baseline: use the preprocessed/resampled ground-truth mask
+                mask_pred = mask_gt.copy()
+            else:
+                mask_pred = segment_lung(ct_noisy, segmentation_cfg)
+
             # Metrics
             m = evaluate_metrics(mask_pred, mask_gt, spacing_pp, metrics_cfg)
 
