@@ -104,12 +104,19 @@ def morphological_cleanup(
 
 
 def remove_small_components(mask: np.ndarray, min_size: int = 500) -> np.ndarray:
-    """Remove small connected components."""
+    """Remove connected components smaller than min_size voxels."""
     if mask.ndim != 3:
         raise ValueError(f"remove_small_components expects 3D input, got {mask.shape}")
 
-    cleaned = morphology.remove_small_objects(mask.astype(bool), min_size=min_size)
-    return cleaned.astype(bool)
+    labeled, num = ndi.label(mask.astype(bool))
+    if num == 0:
+        return mask.astype(bool)
+
+    sizes = ndi.sum(mask.astype(bool), labeled, index=np.arange(1, num + 1))
+    keep_labels = [idx + 1 for idx, size in enumerate(sizes) if size >= min_size]
+    if not keep_labels:
+        return np.zeros_like(mask, dtype=bool)
+    return np.isin(labeled, keep_labels)
 
 
 def postprocess_lung_mask(
