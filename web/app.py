@@ -252,6 +252,13 @@ def index():
         try:
             ct, mask_gt, spacing, meta = _prepare_case(source, selected_case, request.files.get('scan_file'))
             result = _run_case(ct, mask_gt, spacing)
+            # Add patient name to output, fallback to patient_id/case_id if needed
+            if isinstance(meta, dict):
+                patient_name = meta.get('patient_name') or meta.get('patient_id') or meta.get('case_id')
+                if patient_name is None and 'ct_series' in meta and isinstance(meta['ct_series'], dict):
+                    patient_name = meta['ct_series'].get('patient_id')
+                result['patient_name'] = patient_name or 'Unknown'
+
             if meta is not None:
                 meta = json.dumps(meta, indent=2)
         except Exception as exc:
