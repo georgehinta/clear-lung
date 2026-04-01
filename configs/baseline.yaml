@@ -1,0 +1,38 @@
+project_root: .
+seed: 42
+
+data:
+  processed_root: data/processed
+  limit_cases: 50
+  one_per_patient: false
+
+preprocess:
+  hu_clip:
+    min: -1000
+    max: 400
+  target_spacing: [1.5, 1.5, 1.5]
+  normalization: zscore
+
+noise:
+  type: gaussian
+  levels: [0]
+  seed: 42
+  save_panel: false
+
+segmentation:
+  method: threshold
+  threshold:
+    lower: -1000
+    upper: -400
+  postprocess:
+    keep_largest_components: 2
+    cleanup_radius: 2
+    fill_holes: true
+
+metrics:
+  eval_threshold: 0.5
+
+output:
+  results_root: results
+  run_id: baseline
+  save_figures: true

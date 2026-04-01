@@ -260,3 +260,27 @@ From the repository root run:
 
 ```bash
 python scripts/setup_raw_data.py
+
+## Website demo: CLEAR-LUNG Screen
+
+A lightweight Flask web app is included under `web/`.
+
+What it does:
+- loads a processed demo case from `data/processed`, or an uploaded `.npy` / `.npz` CT volume
+- runs preprocessing and lung segmentation
+- computes a rule-based abnormal-lung pre-screening result
+- shows an overlay of the lung mask and suspicious dense regions
+
+Run it locally:
+
+```bash
+pip install flask
+python web/app.py
+```
+
+Then open the local address shown in the terminal.
+
+Recommended `.npz` upload format:
+- `ct`: 3D CT volume
+- optional `mask`: 3D binary ground-truth lung mask
+- optional `spacing_zyx`: 3 values for voxel spacing

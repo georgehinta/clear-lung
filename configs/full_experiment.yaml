@@ -15,6 +15,9 @@ data:
   # No limit -> process all discovered cases
   limit_cases: null
 
+  # Set true to use only the first annotation per patient (avoids annotator bias)
+  one_per_patient: false
+
 # --------------------------------------------------
 # Preprocessing
 # --------------------------------------------------
