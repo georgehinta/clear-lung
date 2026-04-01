@@ -38,3 +38,4 @@ dependencies:
   - pip
   - pip:
       - connected-components-3d
+      - flask
