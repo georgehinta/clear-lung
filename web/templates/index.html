@@ -128,6 +128,20 @@
             </div>
           </div>
           <div class="kpis">
+            <div class="kpi">
+              <h3>Patient name</h3>
+              <div class="value">{{ result.patient_name or 'N/A' }}</div>
+            </div>
+            <div class="kpi">
+              <h3>Case ID</h3>
+              <div class="value">{{ selected_case or 'N/A' }}</div>
+            </div>
+            <div class="kpi">
+              <h3>Source</h3>
+              <div class="value">{{ source }}</div>
+            </div>
+          </div>
+          <div class="kpis">
             <div class="kpi"><h3>Lung volume</h3><div class="value">{{ result.prescreen.lung_volume_ml }} mL</div></div>
             <div class="kpi"><h3>Dense fraction</h3><div class="value">{{ result.prescreen.dense_fraction_pct }}%</div></div>
             <div class="kpi"><h3>Asymmetry</h3><div class="value">{{ result.prescreen.asymmetry_pct }}%</div></div>
