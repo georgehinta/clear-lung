@@ -296,10 +296,10 @@ CLEAR-LUNG/
 The CLEAR-LUNG pipeline was successfully executed end-to-end across multiple CT cases. Full quantitative results and analysis are presented in the project report. Below is a summary of key findings from the robustness experiments.
 
 ## Dice vs Noise Level
-![Dice vs Noise Level](Figures/dice_vs_noise.png)
+![Dice vs Noise Level](figures/dice_vs_noise.png)
 
 ## IoU vs Noise Level
-![IoU vs Noise Level](Figures/iou_vs_noise.png)
+![IoU vs Noise Level](figures/iou_vs_noise.png)
 
 ## Gaussian Noise Validation
 
