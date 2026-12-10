@@ -117,4 +117,3 @@ tests/        pytest unit tests
 - Tech: Python, NumPy, SciPy, scikit-image, SimpleITK, pydicom, Flask, pytest.
 - License: AGPL-3.0, which came with the course project template.
 - This public copy keeps the team's real commit history. Teammates are credited by first name only. Course links and student numbers were removed from the files and the history. Two later commits fix the synthetic data script so the quick test runs, and add `requirements.txt`.
-- How AI was used: TODO George. The cleanup for this public copy (history scrub, the synthetic data fix and this README) was done with Claude Code.
