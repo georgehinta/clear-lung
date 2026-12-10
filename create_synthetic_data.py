@@ -15,29 +15,18 @@ def create_synthetic_case(case_id: str, output_dir: Path):
     # Simulate lung tissue (darker HU values)
     np.random.seed(hash(case_id) % 2**32)
     
-    ct = np.random.normal(-500, 50, (100, 100, 100)).astype(np.float32)  # Lung HU ~ -500
-    
-    # Add body/chest wall (lighter HU values)
-    body_mask = np.ones((100, 100, 100), dtype=bool)
-    for i in range(100):
-        for j in range(100):
-            dist = np.sqrt((i - 50)**2 + (j - 50)**2)
-            if dist > 45:
-                body_mask[i, j, :] = False
-    
-    ct[~body_mask] = np.random.normal(30, 20, np.sum(~body_mask)).astype(np.float32)  # Soft tissue
-    
-    # Create synthetic lung mask (ellipsoid shape)
-    mask = np.zeros((100, 100, 100), dtype=np.uint8)
-    for i in range(100):
-        for j in range(100):
-            for k in range(100):
-                # Left and right lungs
-                left_dist = np.sqrt(((i - 50)/30)**2 + ((j - 35)/40)**2 + ((k - 50)/45)**2)
-                right_dist = np.sqrt(((i - 50)/30)**2 + ((j - 65)/40)**2 + ((k - 50)/45)**2)
-                
-                if left_dist < 1.0 or right_dist < 1.0:
-                    mask[i, j, k] = 1
+    i, j, k = np.ogrid[:100, :100, :100]
+
+    # Body: a cylinder of soft tissue (~40 HU) surrounded by outside air (~-1000 HU)
+    body_mask = np.broadcast_to((i - 50) ** 2 + (j - 50) ** 2 <= 45 ** 2, (100, 100, 100))
+    ct = np.random.normal(-1000, 10, (100, 100, 100)).astype(np.float32)
+    ct[body_mask] = np.random.normal(40, 20, int(body_mask.sum())).astype(np.float32)
+
+    # Lungs: two separate ellipsoids of air-filled tissue (~-850 HU) inside the body
+    left = ((i - 50) / 30) ** 2 + ((j - 32) / 14) ** 2 + ((k - 50) / 40) ** 2 < 1.0
+    right = ((i - 50) / 30) ** 2 + ((j - 68) / 14) ** 2 + ((k - 50) / 40) ** 2 < 1.0
+    mask = (left | right).astype(np.uint8)
+    ct[mask == 1] = np.random.normal(-850, 50, int(mask.sum())).astype(np.float32)
     
     # Save as numpy arrays
     np.save(case_dir / "ct.npy", ct)
@@ -49,6 +38,7 @@ def create_synthetic_case(case_id: str, output_dir: Path):
         "modality": "DICOM_CT",
         "original_shape": [100, 100, 100],
         "original_spacing": [1.0, 1.0, 1.0],
+        "spacing_zyx": [1.0, 1.0, 1.0],
         "hu_min": float(ct.min()),
         "hu_max": float(ct.max()),
     }
